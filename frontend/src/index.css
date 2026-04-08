@@ -1,0 +1,96 @@
+:root {
+  --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+  
+  /* Color Palette for School Management System */
+  --sidebar-bg: #1e293b; /* Slate 800 - professional, stable */
+  --sidebar-text: #f8fafc;
+  --sidebar-hover: #334155;
+  --sidebar-active: #2563eb; /* Royal Blue */
+  
+  --bg-main: #f1f5f9; /* Slate 100 - clean workspace */
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  
+  --text-dark: #0f172a; /* Slate 900 */
+  --text-muted: #64748b; /* Slate 500 */
+  
+  --primary: #2563eb; /* Blue 600 */
+  --primary-hover: #1d4ed8; /* Blue 700 */
+  
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-main);
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+p {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Base Form Styling */
+input, select, button {
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+}
+
+input {
+  /* Default stylish input */
+  padding: 10px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background-color: #fff;
+}
+
+input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+button {
+  cursor: pointer;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: none;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+button.btn-primary {
+  background-color: var(--primary);
+  color: #fff;
+}
+
+button.btn-primary:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+}
