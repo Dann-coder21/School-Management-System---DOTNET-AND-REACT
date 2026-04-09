@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import Swal from 'sweetalert2';
+import { useState } from 'react'
+import Swal from 'sweetalert2'
+import { BASE_URL } from '../api'
 
-const Signup = ({ onSwitch, onSignupSuccess }) => {
+const Signup = ({ onSwitch }) => {
     // 1. STATE: Added 'confirmPassword' for validation
     const [formData, setFormData] = useState({
         username: '',
@@ -21,16 +22,15 @@ const Signup = ({ onSwitch, onSignupSuccess }) => {
         
         // 2. VALIDATION: Check if passwords match before sending to backend
         if (formData.password !== formData.confirmPassword) {
-            setError("Passwords do not match!");
-            return;
+            setError("Passwords do not match!")
+            return
         }
 
-        setLoading(true);
-        setError('');
+        setLoading(true)
+        setError('')
 
         try {
-            // Note: Replace with your actual backend URL
-            const response = await fetch('http://localhost:5084/api/auth/register', {
+            const response = await fetch(`${BASE_URL}/auth/register`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -38,9 +38,9 @@ const Signup = ({ onSwitch, onSignupSuccess }) => {
                     password: formData.password,
                     confirmPassword: formData.confirmPassword
                 }),
-            });
+            })
 
-            const data = await response.json();
+            const data = await response.json()
 
             if (response.ok && data.success) {
                 Swal.fire({
@@ -50,23 +50,23 @@ const Signup = ({ onSwitch, onSignupSuccess }) => {
                     confirmButtonColor: '#2563eb',
                     timer: 3000,
                     timerProgressBar: true
-                });
-                onSwitch(); // Switch back to login view on success
+                })
+                onSwitch()
             } else {
-                setError(data.message || 'Registration failed');
+                setError(data.message || 'Registration failed')
                 Swal.fire({
                     title: 'Oops...',
                     text: data.message || 'Registration failed',
                     icon: 'error',
                     confirmButtonColor: '#ef4444'
-                });
+                })
             }
-        } catch (err) {
-            setError('Connection error. Please ensure the backend is running.');
+        } catch {
+            setError('Connection error. Please ensure the backend is running.')
         } finally {
-            setLoading(false);
+            setLoading(false)
         }
-    };
+    }
 
     return (
         <div className="login-overlay">
@@ -126,6 +126,6 @@ const Signup = ({ onSwitch, onSignupSuccess }) => {
             </div>
         </div>
     );
-};
+}
 
-export default Signup;
+export default Signup

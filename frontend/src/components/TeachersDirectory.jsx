@@ -1,130 +1,88 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Swal from 'sweetalert2'
+import { useDeleteTeacherMutation, useSaveTeacherMutation, useTeachersQuery } from '../hooks/useSchoolData'
 import EntityModal from './EntityModal'
 import LoadingState from './LoadingState'
-import apiRequest from '../api';
 
 function TeachersDirectory() {
-  const [teachers, setTeachers] = useState([]);
-  const [name, setName] = useState("");
-  const [subject, setSubject] = useState("");
-  const [editId, setEditId] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isActive, setIsActive] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const [name, setName] = useState('')
+  const [subject, setSubject] = useState('')
+  const [editId, setEditId] = useState(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isActive, setIsActive] = useState(true)
 
-  const apiUrl = 'http://localhost:5084/api/teachers';
-
-  const fetchTeachers = async () => {
-    setIsLoading(true);
-    setLoadError("");
-
-    try {
-      const response = await apiRequest('/teachers');
-
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-      }
-
-      const data = await response.json();
-      setTeachers(data);
-    } catch (error) {
-      console.error("Error loading teachers:", error);
-      setLoadError("Unable to load teachers right now. Please check the server connection and try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchTeachers();
-  }, []);
+  const { data: teachers = [], isLoading, error } = useTeachersQuery()
+  const saveTeacherMutation = useSaveTeacherMutation()
+  const deleteTeacherMutation = useDeleteTeacherMutation()
+  const isBusy = isLoading || saveTeacherMutation.isPending || deleteTeacherMutation.isPending
+  const loadError = error?.message || ''
 
   const resetForm = () => {
-    setName("");
-    setSubject("");
-    setEditId(null);
-    setIsActive(true);
-    setIsModalOpen(false);
-  };
+    setName('')
+    setSubject('')
+    setEditId(null)
+    setIsActive(true)
+    setIsModalOpen(false)
+  }
 
   const handleSave = async (e) => {
-    e.preventDefault();
-    const teacherData = { name, subject, isActive, dateOfBirth: new Date().toISOString() };
-    const method = editId ? "PUT" : "POST";
-    const url = editId ? `${apiUrl}/${editId}` : apiUrl;
+    e.preventDefault()
+    const teacherData = {
+      name,
+      subject,
+      isActive,
+      dateOfBirth: new Date().toISOString(),
+    }
 
     try {
-      setIsLoading(true);
-      const response = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(teacherData)
-      });
-
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-      }
-
-      await response.json();
-      resetForm();
-      await fetchTeachers();
+      await saveTeacherMutation.mutateAsync({ id: editId, payload: teacherData })
+      resetForm()
       Swal.fire({
         title: 'Success!',
         text: editId ? 'Teacher record updated.' : 'New teacher added.',
         icon: 'success',
         width: '300px',
         timer: 2000,
-        showConfirmButton: false
-      });
-    } catch (error) {
-      console.error("Error saving teacher:", error);
-      setIsLoading(false);
-      Swal.fire('Unable to save', 'The teacher record could not be saved. Please try again.', 'error');
+        showConfirmButton: false,
+      })
+    } catch (mutationError) {
+      console.error('Error saving teacher:', mutationError)
+      Swal.fire('Unable to save', 'The teacher record could not be saved. Please try again.', 'error')
     }
-  };
+  }
 
   const handleEdit = (teacher) => {
-    setEditId(teacher.id);
-    setName(teacher.name);
-    setSubject(teacher.subject);
-    setIsActive(teacher.isActive ?? true);
-    setIsModalOpen(true);
-  };
+    setEditId(teacher.id)
+    setName(teacher.name)
+    setSubject(teacher.subject)
+    setIsActive(teacher.isActive ?? true)
+    setIsModalOpen(true)
+  }
 
   const handleDelete = (id) => {
     Swal.fire({
       title: 'Are you absolutely sure?',
-      text: "This teacher will be permanently removed.",
+      text: 'This teacher will be permanently removed.',
       icon: 'warning',
       width: '450px',
       showCancelButton: true,
       confirmButtonColor: '#ef4444',
       cancelButtonColor: '#64748b',
-      confirmButtonText: 'Yes, remove them'
+      confirmButtonText: 'Yes, remove them',
     }).then((result) => {
       if (result.isConfirmed) {
-        setIsLoading(true);
-        fetch(`${apiUrl}/${id}`, { method: "DELETE" })
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(`Request failed with status ${response.status}`);
-          }
-
-          return fetchTeachers();
-        })
-        .then(() => {
-          Swal.fire('Deleted!', 'The record has been removed.', 'success');
-        })
-        .catch((error) => {
-          console.error("Error deleting teacher:", error);
-          setIsLoading(false);
-          Swal.fire('Unable to delete', 'The teacher record could not be removed. Please try again.', 'error');
-        });
+        deleteTeacherMutation
+          .mutateAsync(id)
+          .then(() => {
+            Swal.fire('Deleted!', 'The record has been removed.', 'success')
+          })
+          .catch((mutationError) => {
+            console.error('Error deleting teacher:', mutationError)
+            Swal.fire('Unable to delete', 'The teacher record could not be removed. Please try again.', 'error')
+          })
       }
-    });
-  };
+    })
+  }
 
   return (
     <div className="main-wrapper">
@@ -135,18 +93,18 @@ function TeachersDirectory() {
         </div>
 
         <div className="banner-right">
-          <button className="btn-primary" onClick={() => { resetForm(); setIsModalOpen(true); }}>
+          <button className="btn-primary" onClick={() => { resetForm(); setIsModalOpen(true) }}>
             + Add Teacher
           </button>
         </div>
       </header>
 
       <main className="main-content">
-        <EntityModal 
+        <EntityModal
           isOpen={isModalOpen}
           onClose={resetForm}
           onSave={handleSave}
-          title={editId ? "Edit Teacher Details" : "Add New Teacher"}
+          title={editId ? 'Edit Teacher Details' : 'Add New Teacher'}
           name={name}
           setName={setName}
           secondFieldLabel="Specialization / Subject"
@@ -159,7 +117,7 @@ function TeachersDirectory() {
 
         <div className="card" style={{ padding: '0', overflow: 'hidden' }}>
           <h3 style={{ padding: '24px 24px 16px 24px', margin: 0 }}>Staff members ({teachers.length})</h3>
-          {isLoading ? (
+          {isBusy && teachers.length === 0 ? (
             <LoadingState message="Loading teachers from the database..." />
           ) : loadError ? (
             <p style={{ padding: '0 24px 24px', color: '#b91c1c' }}>{loadError}</p>
@@ -209,7 +167,7 @@ function TeachersDirectory() {
         </div>
       </main>
     </div>
-  );
+  )
 }
 
-export default TeachersDirectory;
+export default TeachersDirectory

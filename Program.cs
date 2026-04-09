@@ -28,6 +28,7 @@ builder.Services.AddDbContext<SchoolContext>(options =>
 
 builder.Services.AddScoped<IGreetingService, GreetingService>();
 builder.Services.AddScoped<IStudentService, StudentService>();
+builder.Services.AddScoped<IClassService, ClassService>();
 
 // JWT Authentication Configuration
 var jwtSettings = builder.Configuration.GetSection("Jwt");

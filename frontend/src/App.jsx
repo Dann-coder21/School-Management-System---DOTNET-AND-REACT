@@ -1,78 +1,96 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import AppLayout from './components/AppLayout'
+import DashboardOverview from './components/DashboardOverview'
+import Login from './components/Login'
+import PlaceholderPage from './components/PlaceholderPage'
+import Signup from './components/Signup'
 import StudentsDirectory from './components/StudentsDirectory'
 import TeachersDirectory from './components/TeachersDirectory'
-import Login from './components/Login'
-import Signup from './components/Signup'
+import ClassesDirectory from './components/ClassesDirectory'
+
 import './App.css'
 
+const getStoredUser = () => {
+  const savedUser = localStorage.getItem('eduUser')
+  return savedUser ? JSON.parse(savedUser) : null
+}
+
+function LoginRoute({ onLogin }) {
+  const navigate = useNavigate()
+
+  return (
+    <Login
+      onLogin={(loginData) => {
+        onLogin(loginData)
+        navigate('/dashboard', { replace: true })
+      }}
+      onSwitch={() => navigate('/signup')}
+    />
+  )
+}
+
+function SignupRoute() {
+  const navigate = useNavigate()
+
+  return <Signup onSwitch={() => navigate('/login')} />
+}
+
+function ProtectedRoutes({ user, onLogout }) {
+  return (
+    <AppLayout user={user} onLogout={onLogout}>
+      <Routes>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/dashboard" element={<DashboardOverview user={user} />} />
+        <Route path="/students" element={<StudentsDirectory />} />
+        <Route path="/teachers" element={<TeachersDirectory />} />
+        <Route path="/classes" element={<ClassesDirectory />} />
+
+        <Route
+          path="/reports"
+          element={
+            <PlaceholderPage
+              title="Reports Workspace"
+              description="Attendance, academic, and staffing reports can plug in here once the reporting flows are defined."
+            />
+          }
+        />
+      </Routes>
+    </AppLayout>
+  )
+}
+
 function App() {
-  const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('eduUser');
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('eduUser'));
-  const [view, setView] = useState('dashboard'); // Default to dashboard
-  const [authMode, setAuthMode] = useState('login');
+  const location = useLocation()
+  const [user, setUser] = useState(() => getStoredUser())
 
   const handleLogin = (loginData) => {
-    localStorage.setItem('eduUser', JSON.stringify(loginData)); 
-    setIsLoggedIn(true);
-    setUser(loginData);
-  };
+    localStorage.setItem('eduUser', JSON.stringify(loginData))
+    setUser(loginData)
+  }
 
   const handleLogout = () => {
-    localStorage.removeItem('eduUser');
-    setIsLoggedIn(false);
-    setUser(null);
-  };
+    localStorage.removeItem('eduUser')
+    setUser(null)
+  }
 
-  if (!isLoggedIn) {
-    return authMode === 'login' ? (
-      <Login onLogin={handleLogin} onSwitch={() => setAuthMode('signup')} />
-    ) : (
-      <Signup onSwitch={() => setAuthMode('login')} />
-    );
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginRoute onLogin={handleLogin} />} />
+        <Route path="/signup" element={<SignupRoute />} />
+        <Route path="*" element={<Navigate to="/login" replace state={{ from: location }} />} />
+      </Routes>
+    )
   }
 
   return (
-    <div className="app-container">
-      {/* Sidebar Navigation */}
-      <aside className="sidebar">
-        <div className="sidebar-header">
-          <h2>EduManage</h2>
-        </div>
-        <nav className="sidebar-nav">
-          <a href="#" className={`nav-item ${view === 'dashboard' ? 'active' : ''}`} onClick={() => setView('dashboard')}>Dashboard</a>
-          <a href="#" className={`nav-item ${view === 'students' ? 'active' : ''}`} onClick={() => setView('students')}>Students</a>
-          <a href="#" className={`nav-item ${view === 'teachers' ? 'active' : ''}`} onClick={() => setView('teachers')}>Teachers</a>
-          <a href="#" className="nav-item">Classes</a>
-          <a href="#" className="nav-item">Reports</a>
-          <div className="sidebar-divider"></div>
-          <a href="#" className="nav-item logout-link" onClick={handleLogout}>Logout</a>
-        </nav>
-      </aside>
-
-      {/* Main Content Area */}
-      {view === 'students' && <StudentsDirectory />}
-      {view === 'teachers' && <TeachersDirectory />}
-      {view === 'dashboard' && (
-        <div className="main-wrapper">
-          <header className="top-banner">
-            <div className="banner-title-area">
-              <h1>Admin Dashboard</h1>
-              <p>Overview of the school management system.</p>
-            </div>
-          </header>
-          <main className="main-content">
-            <div className="card">
-              <h3>Welcome, {user?.username || 'User'}</h3>
-              <p>Select a directory from the sidebar to begin managing students and teachers.</p>
-            </div>
-          </main>
-        </div>
-      )}
-    </div>
-  );
+    <Routes>
+      <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/*" element={<ProtectedRoutes user={user} onLogout={handleLogout} />} />
+    </Routes>
+  )
 }
 
 export default App

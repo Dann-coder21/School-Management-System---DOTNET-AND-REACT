@@ -24,7 +24,7 @@ public async Task<Student> CreateAsync(Student student)
 {
     _context.Students.Add(student);
 
-    string message = _greetingService.GenerateWelcomeMessage(student.Name);
+    string message = _greetingService.GenerateWelcomeMessage(student.FirstName);
     Console.WriteLine("\n==== NEW NOTIFICATION ====");
     Console.WriteLine(message);
 
@@ -32,7 +32,6 @@ public async Task<Student> CreateAsync(Student student)
 
     return student;
 }
-
 public async Task<Student?> UpdateAsync(int id, Student updatedStudent)
 {
     var student = await _context.Students.FindAsync(id);
@@ -42,14 +41,24 @@ public async Task<Student?> UpdateAsync(int id, Student updatedStudent)
         return null;
     }
 
-    student.Name = updatedStudent.Name;
-    student.Grade = updatedStudent.Grade;
+    // Mapping new fields
+    student.AdmissionNumber = updatedStudent.AdmissionNumber;
+    student.FirstName = updatedStudent.FirstName;
+    student.LastName = updatedStudent.LastName;
+    student.Gender = updatedStudent.Gender;
+    student.DateOfBirth = updatedStudent.DateOfBirth;
+    student.ClassId = updatedStudent.ClassId;
+    student.AdmissionDate = updatedStudent.AdmissionDate;
+    student.ParentName = updatedStudent.ParentName;
+    student.ParentPhone = updatedStudent.ParentPhone;
+    student.Address = updatedStudent.Address;
+    student.PreviousSchool = updatedStudent.PreviousSchool;
     student.IsActive = updatedStudent.IsActive;
 
     await _context.SaveChangesAsync();
-
     return student;
 }
+
 
 public async Task<Student?> DeleteAsync(int id)
 {

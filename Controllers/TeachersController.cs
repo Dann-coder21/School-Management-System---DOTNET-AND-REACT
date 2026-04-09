@@ -2,9 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SchoolManagementSystem.Data;
 using SchoolManagementSystem.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SchoolManagementSystem.Controllers;
 
+
+[Authorize]
 [ApiController]
 [Route("api/[controller]")] // This makes the URL: /api/students
 public class TeachersController : ControllerBase

@@ -8,12 +8,15 @@ public class HomeController : Controller
 {
     public IActionResult Index()
     {
-        var student = new Student
-        {
-            Id = 1,
-            Name = "Amina",
-            Grade = "Grade 7"
-        };
+       var student = new Student
+    {
+        Id = 1,
+        FirstName = "Amina",
+        LastName = "Khalid",
+        AdmissionNumber = "ADM-001",
+        ParentName = "Parent Name",
+        ParentPhone = "0700000000"
+    };
 
         return View(student);
     }

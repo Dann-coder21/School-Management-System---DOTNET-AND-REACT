@@ -7,21 +7,22 @@
 <h1>Students</h1>
 
 <table class="table table-bordered">
-    <thead>
+   <thead>
+    <tr>
+        <th>ID</th>
+        <th>Admission #</th>
+        <th>First Name</th>
+    </tr>
+</thead>
+<tbody>
+    @foreach (var student in Model)
+    {
         <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Grade</th>
+            <td>@student.Id</td>
+            <td>@student.AdmissionNumber</td>
+            <td>@student.FirstName</td>
         </tr>
-    </thead>
-    <tbody>
-        @foreach (var student in Model)
-        {
-            <tr>
-                <td>@student.Id</td>
-                <td>@student.Name</td>
-                <td>@student.Grade</td>
-            </tr>
-        }
-    </tbody>
+    }
+</tbody>
+
 </table>

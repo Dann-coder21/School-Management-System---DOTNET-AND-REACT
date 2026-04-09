@@ -1,40 +1,41 @@
-import React, { useState } from 'react';
+import { useState } from 'react'
+import { BASE_URL } from '../api'
 
 const Login = ({ onLogin, onSwitch }) => {
-    const [credentials, setCredentials] = useState({ username: '', password: '' });
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+    const [credentials, setCredentials] = useState({ username: '', password: '' })
+    const [error, setError] = useState('')
+    const [loading, setLoading] = useState(false)
 
     const handleChange = (e) => {
-        setCredentials({ ...credentials, [e.target.name]: e.target.value });
-        setError('');
-    };
+        setCredentials({ ...credentials, [e.target.name]: e.target.value })
+        setError('')
+    }
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        setError('');
+        e.preventDefault()
+        setLoading(true)
+        setError('')
 
         try {
-            const response = await fetch('http://localhost:5084/api/auth/login', {
+            const response = await fetch(`${BASE_URL}/auth/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(credentials),
-            });
+            })
 
-            const data = await response.json();
+            const data = await response.json()
 
             if (response.ok && data.success) {
-                onLogin(data);
+                onLogin(data)
             } else {
-                setError(data.message || 'Invalid username or password');
+                setError(data.message || 'Invalid username or password')
             }
-        } catch (err) {
-            setError('Connection error. Please ensure the backend is running.');
+        } catch {
+            setError('Connection error. Please ensure the backend is running.')
         } finally {
-            setLoading(false);
+            setLoading(false)
         }
-    };
+    }
 
     return (
         <div className="login-overlay">
@@ -83,6 +84,6 @@ const Login = ({ onLogin, onSwitch }) => {
             </div>
         </div>
     );
-};
+}
 
-export default Login;
+export default Login
