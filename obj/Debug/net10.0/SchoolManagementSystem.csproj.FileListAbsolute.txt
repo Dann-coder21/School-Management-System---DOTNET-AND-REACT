@@ -376,3 +376,11 @@ D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolM
 D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\obj\Debug\net10.0\SchoolManagementSystem.pdb
 D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\obj\Debug\net10.0\SchoolManagementSystem.genruntimeconfig.cache
 D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\obj\Debug\net10.0\ref\SchoolManagementSystem.dll
+D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
+D:\PROJECT\DOTNET AND Csharp PRACTICE\dotnet prac\SchoolManagementSystem\SchoolManagementSystem\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll

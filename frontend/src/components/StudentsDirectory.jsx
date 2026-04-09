@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import Swal from 'sweetalert2'
 import EntityModal from './EntityModal'
+import LoadingState from './LoadingState'
+import apiRequest from '../api';
+
 
 function StudentsDirectory() {
   const [students, setStudents] = useState([]);
@@ -9,14 +12,31 @@ function StudentsDirectory() {
   const [editId, setEditId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isActive, setIsActive] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const apiUrl = 'http://localhost:5084/api/students';
 
-  const fetchStudents = () => {
-    fetch(apiUrl)
-      .then(response => response.json())
-      .then(data => setStudents(data))
-      .catch(error => console.error("Error loading students:", error));
+  const fetchStudents = async () => {
+    setIsLoading(true);
+    setLoadError("");
+
+    try {
+      const response = await apiRequest('/students');
+
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      const data = await response.json();
+      setStudents(data);
+    } catch (error) {
+      console.error("Error loading students:", error);
+      setLoadError("Unable to load students right now. Please check the server connection and try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -31,30 +51,45 @@ function StudentsDirectory() {
     setIsModalOpen(false);
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     const studentData = { name, grade, isActive, dateOfBirth: new Date().toISOString() };
     const method = editId ? "PUT" : "POST";
     const url = editId ? `${apiUrl}/${editId}` : apiUrl;
 
-    fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(studentData)
-    })
-    .then(response => response.json())
-    .then(() => {
-       resetForm();
-       fetchStudents();
-       Swal.fire({
-         title: 'Success!',
-         text: editId ? 'Student record updated.' : 'New student added.',
-         icon: 'success',
-         width: '300px',
-         timer: 2000,
-         showConfirmButton: false
-       });
-    });
+    try {
+      setIsLoading(true);
+     // Replace what you have there with this:
+const response = await apiRequest(
+    editId ? `/students/${editId}` : '/students',
+    {
+        method: editId ? 'PUT' : 'POST',
+        body: JSON.stringify(studentData),
+    }
+);
+
+
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      await response.json();
+      resetForm();
+      await fetchStudents();
+      Swal.fire({
+        title: 'Success!',
+        text: editId ? 'Student record updated.' : 'New student added.',
+        icon: 'success',
+        width: '300px',
+        timer: 2000,
+        showConfirmButton: false
+      });
+    } catch (error) {
+      console.error("Error saving student:", error);
+      setIsLoading(false);
+      Swal.fire('Unable to save', 'The student record could not be saved. Please try again.', 'error');
+    }
   };
 
   const handleEdit = (student) => {
@@ -77,10 +112,22 @@ function StudentsDirectory() {
       confirmButtonText: 'Yes, remove them'
     }).then((result) => {
       if (result.isConfirmed) {
-        fetch(`${apiUrl}/${id}`, { method: "DELETE" })
+        setIsLoading(true);
+        apiRequest(`/students/${id}`, { method: "DELETE" })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+          }
+
+          return fetchStudents();
+        })
         .then(() => {
-            fetchStudents();
-            Swal.fire('Deleted!', 'The record has been removed.', 'success');
+          Swal.fire('Deleted!', 'The record has been removed.', 'success');
+        })
+        .catch((error) => {
+          console.error("Error deleting student:", error);
+          setIsLoading(false);
+          Swal.fire('Unable to delete', 'The student record could not be removed. Please try again.', 'error');
         });
       }
     });
@@ -119,7 +166,11 @@ function StudentsDirectory() {
 
         <div className="card" style={{ padding: '0', overflow: 'hidden' }}>
           <h3 style={{ padding: '24px 24px 16px 24px', margin: 0 }}>Enrolled Students ({students.length})</h3>
-          {students.length === 0 ? (
+          {isLoading ? (
+            <LoadingState message="Loading students from the database..." />
+          ) : loadError ? (
+            <p style={{ padding: '0 24px 24px', color: '#b91c1c' }}>{loadError}</p>
+          ) : students.length === 0 ? (
             <p style={{ padding: '0 24px 24px' }}>No students have been enrolled yet.</p>
           ) : (
             <div className="modern-table-wrapper" style={{ border: 'none', borderRadius: '0', borderTop: '1px solid var(--card-border)' }}>
